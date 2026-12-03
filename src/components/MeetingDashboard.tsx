@@ -303,7 +303,7 @@ export function MeetingDashboard({
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2.5">
+                  <div className="flex shrink-0 items-center gap-2">
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
                         allDone
@@ -316,13 +316,16 @@ export function MeetingDashboard({
                         {doneCount}/{allTeachers.length} Done
                       </span>
                     </span>
-                    <motion.span
-                      animate={{rotate: isExpanded ? 180 : 0}}
-                      transition={{duration: 0.2}}
-                      className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/80 text-slate-600 shadow-xs"
-                    >
-                      <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                    </motion.span>
+                    <span className="inline-flex items-center gap-1 rounded-xl border border-[#10069F]/15 bg-white/90 px-2.5 py-1.5 text-[11px] font-bold text-[#10069F] whitespace-nowrap shadow-xs">
+                      <span>{isExpanded ? 'Click to Close' : 'Click to Open'}</span>
+                      <motion.span
+                        animate={{rotate: isExpanded ? 180 : 0}}
+                        transition={{duration: 0.2}}
+                        className="inline-flex items-center"
+                      >
+                        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      </motion.span>
+                    </span>
                   </div>
                 </button>
               ) : (

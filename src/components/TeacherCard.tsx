@@ -49,14 +49,14 @@ export function TeacherCard({
           </h4>
 
           {/* Subject pills (merged if teaching multiple subjects) */}
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             {teacher.subjects.map((subject) => (
               <span
                 key={subject}
-                className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-semibold ${
+                className={`inline-flex items-center rounded-xl px-3 py-1 text-sm font-bold leading-snug sm:text-[15px] ${
                   progress.done
-                    ? 'bg-emerald-100/70 text-emerald-900/80'
-                    : 'bg-[#10069F]/8 text-[#10069F]'
+                    ? 'bg-emerald-100/75 text-emerald-900/85'
+                    : 'bg-[#10069F]/10 text-[#10069F]'
                 }`}
               >
                 {subject}
@@ -144,7 +144,7 @@ export function TeacherCard({
               <Circle className="h-4 w-4 text-slate-400" aria-hidden="true" />
             )}
           </motion.span>
-          <span>{progress.done ? 'Done' : 'Not Done'}</span>
+          <span>{progress.done ? 'Done' : 'Mark Done'}</span>
         </button>
 
         {/* Note Expand/Collapse Button */}
