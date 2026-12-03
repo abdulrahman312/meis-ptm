@@ -1,0 +1,6 @@
+{
+  "name": "MEIS AlMuruj – Parent–Teacher Meeting Guide",
+  "description": "Mobile-first Parent–Teacher Meeting (PTM) directory and checklist for Middle East International School – AlMuruj with live table lookup, bilingual Arabic/English notes, and PDF report export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

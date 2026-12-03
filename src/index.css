@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Cairo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-arabic: "Cairo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-meis-navy: #0E058F;
+  --color-meis-royal: #10069F;
+  --color-meis-blue: #1E3A8A;
+  --color-meis-bright: #1D4ED8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #0F172A;
+    background-color: #F4F7FC;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+}
+
+/* Soft cool pearl/ice animated canvas background */
+@keyframes meisMeshDrift {
+  0%, 100% {
+    background-position: 0% 50%, 100% 0%, 50% 100%;
+  }
+  50% {
+    background-position: 100% 50%, 0% 100%, 50% 0%;
+  }
+}
+
+.meis-canvas {
+  background-color: #F4F7FC;
+  background-image:
+    radial-gradient(at 14% 12%, rgba(29, 78, 216, 0.085) 0px, transparent 52%),
+    radial-gradient(at 88% 18%, rgba(16, 6, 159, 0.065) 0px, transparent 48%),
+    radial-gradient(at 52% 92%, rgba(217, 119, 6, 0.045) 0px, transparent 55%),
+    linear-gradient(160deg, #F4F7FC 0%, #EBF1FB 52%, #F8FAFC 100%);
+  background-size: 140% 140%, 140% 140%, 140% 140%, 100% 100%;
+  animation: meisMeshDrift 26s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meis-canvas {
+    animation: none;
+  }
+}
+
+/* Frosted glass card utility matching MEIS identity */
+.meis-glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 30px rgba(16, 6, 159, 0.06);
+}
+
+.meis-glass-strong {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 34px rgba(16, 6, 159, 0.08);
+}
+
+/* Subtle header glass sheen */
+.meis-header-sheen {
+  background-image:
+    radial-gradient(circle at 86% 14%, rgba(255, 255, 255, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 12% 90%, rgba(147, 197, 253, 0.14) 0%, transparent 48%),
+    linear-gradient(135deg, #0E058F 0%, #1512B8 52%, #1D4ED8 100%);
+}
+
+/* Safe area padding helper for mobile bottom action bar */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Hide scrollbars cleanly on horizontal child jump chips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
