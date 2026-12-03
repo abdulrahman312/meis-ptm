@@ -17,36 +17,36 @@ export function Header() {
       <div className="mx-auto max-w-2xl px-4 pb-5 pt-5 sm:px-6 sm:pb-6 sm:pt-6">
         <div className="flex items-center gap-3.5 sm:gap-4">
           {/* Circular MEIS Logo */}
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-md ring-2 ring-white/25 sm:h-16 sm:w-16">
+          <div className="flex h-18 w-18 shrink-0 items-center justify-center overflow-hidden rounded-full sm:h-20 sm:w-20">
             {!logoError ? (
               <img
                 src={MEIS_LOGO_URL}
                 alt="MEIS Logo"
                 referrerPolicy="no-referrer"
                 onError={() => setLogoError(true)}
-                className="h-full w-full rounded-full object-contain"
+                className="h-full w-full scale-[1.18] object-contain"
               />
             ) : (
               <div
                 aria-label="MEIS Logo"
-                className="flex h-full w-full flex-col items-center justify-center rounded-full bg-[#10069F]/8 text-[#10069F]"
+                className="flex h-full w-full flex-col items-center justify-center rounded-full bg-white/15 text-white"
               >
-                <GraduationCap className="h-6 w-6" strokeWidth={2.2} />
-                <span className="text-[9px] font-extrabold tracking-tight">MEIS</span>
+                <GraduationCap className="h-7 w-7" strokeWidth={2.2} />
+                <span className="text-[10px] font-extrabold tracking-tight">MEIS</span>
               </div>
             )}
           </div>
 
           {/* Bilingual Stacked Title */}
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 text-left">
             <p
               dir="rtl"
               lang="ar"
-              className="font-arabic text-right text-base font-bold leading-snug tracking-normal text-white sm:text-lg"
+              className="font-arabic text-left text-base font-bold leading-snug tracking-normal text-white sm:text-lg"
             >
               مدرسة الشرق الأوسط العالمية - المروج
             </p>
-            <h1 className="mt-0.5 text-sm font-bold leading-snug tracking-tight text-blue-50/95 sm:text-base">
+            <h1 className="mt-0.5 text-left text-sm font-bold leading-snug tracking-tight text-blue-50/95 sm:text-base">
               Middle East International School - AlMuruj
             </h1>
           </div>

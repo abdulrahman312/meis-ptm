@@ -2,7 +2,7 @@ import html2canvas from 'html2canvas';
 import {jsPDF} from 'jspdf';
 import {ATAA_LOGO_URL} from '../components/Footer';
 import {MEIS_LOGO_URL} from '../components/Header';
-import {parseTableBadgeInfo, sortTeachers} from '../services/sheetService';
+import {sortTeachers} from '../services/sheetService';
 import {
   getProgressKey,
   type ChildProfile,
@@ -73,36 +73,21 @@ async function fetchImageAsDataUrl(url: string, timeoutMs = 4000): Promise<strin
 
 function buildRowHtml(row: ChildReportRow, rowIndex: number): string {
   const rowBg = rowIndex % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
-  const tableInfo = parseTableBadgeInfo(row.table, row.isTableTba);
-  const tableStyle = tableInfo.isTba
-    ? 'background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;'
-    : 'background:#FEF3C7;color:#92400E;border:1px solid #F59E0B66;';
   const statusStyle = row.done
     ? 'background:#D1FAE5;color:#065F46;border:1px solid #10B98155;'
     : 'background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;';
   const statusLabel = row.done ? 'Done' : 'Not Done';
   const noteTrimmed = row.note.trim();
 
-  const tableBadgeHtml = tableInfo.isTba
-    ? 'TBA'
-    : tableInfo.section
-      ? `<div style="font-size:11.5px;font-weight:800;line-height:1.2;">Table ${escapeHtml(tableInfo.tableNumber)}</div><div style="font-size:9.5px;font-weight:700;color:#78350F;margin-top:2px;line-height:1.2;">${escapeHtml(tableInfo.section)} Section</div>`
-      : `Table ${escapeHtml(tableInfo.tableNumber)}`;
-
   return `
     <tr style="background:${rowBg};border-bottom:1px solid #E2E8F0;vertical-align:top;">
-      <td style="padding:10px 8px;width:106px;text-align:center;">
-        <span style="display:inline-block;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;${tableStyle}">
-          ${tableBadgeHtml}
-        </span>
-      </td>
-      <td style="padding:10px 10px;width:150px;font-size:12px;font-weight:700;color:#0F172A;line-height:1.4;word-break:break-word;">
+      <td style="padding:10px 10px;width:175px;font-size:12px;font-weight:700;color:#0F172A;line-height:1.4;word-break:break-word;">
         ${escapeHtml(row.teacherName)}
       </td>
-      <td style="padding:10px 10px;width:126px;font-size:11.5px;font-weight:600;color:#1E3A8A;line-height:1.4;word-break:break-word;">
+      <td style="padding:10px 10px;width:145px;font-size:11.5px;font-weight:600;color:#1E3A8A;line-height:1.4;word-break:break-word;">
         ${escapeHtml(row.subjectsText)}
       </td>
-      <td style="padding:10px 8px;width:82px;text-align:center;">
+      <td style="padding:10px 8px;width:90px;text-align:center;">
         <span style="display:inline-block;padding:4px 8px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap;${statusStyle}">
           ${statusLabel}
         </span>
@@ -116,18 +101,18 @@ function buildRowHtml(row: ChildReportRow, rowIndex: number): string {
 
 function buildHeaderHtml(meisLogoDataUrl: string | null, formattedDate: string): string {
   const logoHtml = meisLogoDataUrl
-    ? `<img src="${meisLogoDataUrl}" alt="MEIS Logo" style="width:52px;height:52px;border-radius:999px;object-fit:contain;background:#FFFFFF;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,0.18);" />`
-    : `<div style="width:52px;height:52px;border-radius:999px;background:#FFFFFF;color:#10069F;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:-0.02em;box-shadow:0 2px 8px rgba(0,0,0,0.18);">MEIS</div>`;
+    ? `<div style="width:66px;height:66px;border-radius:999px;overflow:hidden;display:flex;align-items:center;justify-content:center;"><img src="${meisLogoDataUrl}" alt="MEIS Logo" style="width:66px;height:66px;object-fit:contain;transform:scale(1.18);" /></div>`
+    : `<div style="width:66px;height:66px;border-radius:999px;background:rgba(255,255,255,0.16);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;letter-spacing:-0.02em;">MEIS</div>`;
 
   return `
     <div style="background:linear-gradient(135deg,#0E058F 0%,#1512B8 52%,#1D4ED8 100%);border-radius:16px;padding:16px 20px;color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;gap:14px;">
       <div style="display:flex;align-items:center;gap:14px;min-width:0;flex:1;">
         <div style="flex-shrink:0;">${logoHtml}</div>
-        <div style="min-width:0;flex:1;">
-          <div dir="rtl" lang="ar" style="font-family:'Cairo',sans-serif;font-size:16px;font-weight:700;line-height:1.4;color:#FFFFFF;text-align:right;">
+        <div style="min-width:0;flex:1;text-align:left;">
+          <div dir="rtl" lang="ar" style="font-family:'Cairo',sans-serif;font-size:16px;font-weight:700;line-height:1.4;color:#FFFFFF;text-align:left;">
             مدرسة الشرق الأوسط العالمية - المروج
           </div>
-          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;color:#EFF6FF;margin-top:2px;">
+          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;color:#EFF6FF;margin-top:2px;text-align:left;">
             Middle East International School - AlMuruj
           </div>
         </div>
@@ -377,10 +362,9 @@ export async function generateMeetingPdf({
           <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
             <thead>
               <tr style="background:#0F172A;color:#FFFFFF;">
-                <th style="padding:9px 8px;width:106px;text-align:center;font-size:11px;font-weight:700;">Table</th>
-                <th style="padding:9px 10px;width:150px;text-align:left;font-size:11px;font-weight:700;">Teacher</th>
-                <th style="padding:9px 10px;width:126px;text-align:left;font-size:11px;font-weight:700;">Subject(s)</th>
-                <th style="padding:9px 8px;width:82px;text-align:center;font-size:11px;font-weight:700;">Status</th>
+                <th style="padding:9px 10px;width:175px;text-align:left;font-size:11px;font-weight:700;">Teachers</th>
+                <th style="padding:9px 10px;width:145px;text-align:left;font-size:11px;font-weight:700;">Subject(s)</th>
+                <th style="padding:9px 8px;width:90px;text-align:center;font-size:11px;font-weight:700;">Status</th>
                 <th style="padding:9px 10px;text-align:left;font-size:11px;font-weight:700;">Parent Notes</th>
               </tr>
             </thead>

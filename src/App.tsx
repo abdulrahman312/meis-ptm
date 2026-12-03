@@ -5,7 +5,12 @@ import {Footer} from './components/Footer';
 import {Header} from './components/Header';
 import {LoadingState} from './components/LoadingState';
 import {MeetingDashboard} from './components/MeetingDashboard';
-import {OnboardingSetup} from './components/OnboardingSetup';
+import {OnboardingSetup, type MobileSearchStatus} from './components/OnboardingSetup';
+import {
+  fetchParentDirectory,
+  type ParentDirectoryData,
+  type ParentStudentRecord,
+} from './services/parentSheetService';
 import {fetchPtmDirectory} from './services/sheetService';
 import {
   getProgressKey,
@@ -18,21 +23,24 @@ import {generateMeetingPdf} from './utils/pdfExport';
 type AppStep = 'setup' | 'dashboard';
 
 let childSeq = 1;
-function createChildProfile(): ChildProfile {
+function createChildProfile(className = '', studentName = ''): ChildProfile {
   childSeq += 1;
   return {
     id: `child-${childSeq}`,
-    className: '',
-    studentName: '',
+    className,
+    studentName,
   };
 }
 
 export default function App() {
   const [directory, setDirectory] = useState<DirectoryData | null>(null);
+  const [parentDirectory, setParentDirectory] = useState<ParentDirectoryData | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [step, setStep] = useState<AppStep>('setup');
+  const [searchMobile, setSearchMobile] = useState('');
+  const [searchStatus, setSearchStatus] = useState<MobileSearchStatus>('idle');
   const [childrenList, setChildrenList] = useState<ChildProfile[]>(() => [
     {id: 'child-1', className: '', studentName: ''},
   ]);
@@ -46,8 +54,22 @@ export default function App() {
     setLoading(true);
     setLoadError(null);
     try {
-      const data = await fetchPtmDirectory(signal);
-      setDirectory(data);
+      const [dirResult, parentResult] = await Promise.allSettled([
+        fetchPtmDirectory(signal),
+        fetchParentDirectory(signal),
+      ]);
+
+      if (dirResult.status === 'rejected') {
+        throw dirResult.reason;
+      }
+
+      setDirectory(dirResult.value);
+
+      if (parentResult.status === 'fulfilled') {
+        setParentDirectory(parentResult.value);
+      } else {
+        setParentDirectory(null);
+      }
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       const message =
@@ -108,6 +130,35 @@ export default function App() {
     },
     [],
   );
+
+  const handleSearchFound = useCallback((records: ParentStudentRecord[]) => {
+    const prefilled = records.map((rec) =>
+      createChildProfile(rec.grade, rec.studentName),
+    );
+    setChildrenList(prefilled.length > 0 ? prefilled : [createChildProfile()]);
+    setProgressMap({});
+    setSearchStatus('found');
+  }, []);
+
+  const handleSearchNotFound = useCallback((status: 'not_found' | 'sheet_error' = 'not_found') => {
+    setChildrenList([createChildProfile()]);
+    setProgressMap({});
+    setSearchStatus(status);
+  }, []);
+
+  const handleResetSearch = useCallback(() => {
+    setSearchMobile('');
+    setSearchStatus('idle');
+    setChildrenList([createChildProfile()]);
+    setProgressMap({});
+  }, []);
+
+  const handleEnsureParentDirectory = useCallback(async (): Promise<ParentDirectoryData> => {
+    if (parentDirectory) return parentDirectory;
+    const loaded = await fetchParentDirectory();
+    setParentDirectory(loaded);
+    return loaded;
+  }, [parentDirectory]);
 
   const handleStartMeeting = useCallback(() => {
     setStep('dashboard');
@@ -202,6 +253,13 @@ export default function App() {
             <OnboardingSetup
               directory={directory}
               childrenList={childrenList}
+              searchMobile={searchMobile}
+              searchStatus={searchStatus}
+              onChangeSearchMobile={setSearchMobile}
+              onEnsureParentDirectory={handleEnsureParentDirectory}
+              onSearchFound={handleSearchFound}
+              onSearchNotFound={handleSearchNotFound}
+              onResetSearch={handleResetSearch}
               onChangeCount={handleChangeChildCount}
               onUpdateChild={handleUpdateChild}
               onStartMeeting={handleStartMeeting}
